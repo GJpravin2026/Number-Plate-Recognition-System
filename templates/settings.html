@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Settings &amp; About</h2>
+    <p>Current system configuration for this deployment.</p>
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <div class="card-header"><h3>Configuration</h3></div>
+        <ul class="settings-list">
+            <li><span class="label">OCR Engine</span><span class="value">EasyOCR ({{ info.ocr_languages | join(', ') }})</span></li>
+            <li><span class="label">GPU Acceleration</span><span class="value">{{ 'Enabled' if info.ocr_gpu else 'Disabled (CPU mode)' }}</span></li>
+            <li><span class="label">Min Confidence Threshold</span><span class="value">{{ info.min_confidence_threshold }}</span></li>
+            <li><span class="label">Camera Index</span><span class="value">{{ info.camera_index }}</span></li>
+            <li><span class="label">Haar Cascade</span><span class="value">{{ info.haar_cascade }}</span></li>
+            <li><span class="label">Database Path</span><span class="value">{{ info.database_path }}</span></li>
+        </ul>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><h3>About This Project</h3></div>
+        <p style="color:var(--text-muted); line-height:1.7;">
+            <strong>Number Plate Character Recognition System using AI and OCR</strong> is an
+            academic project combining classical OpenCV image processing (plate localisation,
+            cropping, denoising, thresholding) with an AI-based OCR engine (EasyOCR) for
+            character recognition, followed by rule-based validation against standard
+            Indian vehicle registration plate formats.
+        </p>
+        <p style="color:var(--text-muted); line-height:1.7;">
+            <strong>Accuracy note:</strong> detection and OCR accuracy depend heavily on image
+            quality, lighting, angle, and plate condition. This system does not guarantee 100%
+            accuracy and is intended as an educational demonstration, not a production
+            traffic-enforcement tool.
+        </p>
+        <div style="margin-top:16px;">
+            <span class="badge badge-blue">Flask</span>
+            <span class="badge badge-purple">OpenCV</span>
+            <span class="badge badge-green">EasyOCR</span>
+            <span class="badge badge-gray">SQLite</span>
+        </div>
+    </div>
+</div>
+{% endblock %}

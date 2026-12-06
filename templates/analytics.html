@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Analytics{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Analytics</h2>
+    <p>Deeper insight into recognition performance, plate origins, and OCR confidence distribution.</p>
+</div>
+
+<div class="stat-grid">
+    <div class="stat-card blue">
+        <div class="stat-top"><div class="stat-icon blue"><i class="fa-solid fa-database"></i></div><span class="stat-label">Total Scans</span></div>
+        <div class="stat-value">{{ stats.total }}</div>
+    </div>
+    <div class="stat-card green">
+        <div class="stat-top"><div class="stat-icon green"><i class="fa-solid fa-check-double"></i></div><span class="stat-label">Success Rate</span></div>
+        <div class="stat-value">{{ stats.success_rate }}%</div>
+    </div>
+    <div class="stat-card purple">
+        <div class="stat-top"><div class="stat-icon purple"><i class="fa-solid fa-map-location-dot"></i></div><span class="stat-label">States Detected</span></div>
+        <div class="stat-value">{{ data.by_state | length }}</div>
+    </div>
+    <div class="stat-card red">
+        <div class="stat-top"><div class="stat-icon red"><i class="fa-solid fa-triangle-exclamation"></i></div><span class="stat-label">Failed Scans</span></div>
+        <div class="stat-value">{{ stats.failed }}</div>
+    </div>
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <div class="card-header"><h3>Monthly Success vs Failure</h3></div>
+        <canvas id="monthlyChart" height="240"></canvas>
+    </div>
+    <div class="card">
+        <div class="card-header"><h3>OCR Confidence Distribution</h3></div>
+        <canvas id="confidenceChart" height="240"></canvas>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header"><h3>Detections by State / Region</h3></div>
+    {% if data.by_state %}
+    <canvas id="stateChart" height="120"></canvas>
+    {% else %}
+    <div class="empty-state"><i class="fa-solid fa-map"></i><p>No state data yet — process some images to see this chart.</p></div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const monthly = {{ data.monthly | tojson }};
+const confBuckets = {{ data.confidence_buckets | tojson }};
+const byState = {{ data.by_state | tojson }};
+
+new Chart(document.getElementById('monthlyChart'), {
+    type: 'bar',
+    data: {
+        labels: monthly.map(m => m.month),
+        datasets: [
+            { label: 'Success', data: monthly.map(m => m.success), backgroundColor: '#16a34a' },
+            { label: 'Failed', data: monthly.map(m => m.failed), backgroundColor: '#dc2626' }
+        ]
+    },
+    options: { responsive: true, scales: { x: { stacked: false }, y: { beginAtZero: true } } }
+});
+
+new Chart(document.getElementById('confidenceChart'), {
+    type: 'doughnut',
+    data: {
+        labels: ['High (≥90%)', 'Medium (60–89%)', 'Low (<60%)'],
+        datasets: [{
+            data: [confBuckets.high || 0, confBuckets.medium || 0, confBuckets.low || 0],
+            backgroundColor: ['#16a34a', '#f59e0b', '#dc2626'],
+            borderWidth: 0
+        }]
+    },
+    options: { cutout: '60%' }
+});
+
+{% if data.by_state %}
+new Chart(document.getElementById('stateChart'), {
+    type: 'bar',
+    data: {
+        labels: byState.map(s => s.state_code),
+        datasets: [{ label: 'Detections', data: byState.map(s => s.cnt), backgroundColor: '#2563eb' }]
+    },
+    options: { indexAxis: 'y', responsive: true, plugins: { legend: { display: false } } }
+});
+{% endif %}
+</script>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Live Camera{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Live Camera Recognition</h2>
+    <p>Start your webcam, position a vehicle's number plate in view, then capture a frame to run detection and OCR.</p>
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <div class="card-header">
+            <h3>Camera Feed</h3>
+            <span id="cameraStatusBadge" class="badge badge-gray">Camera Off</span>
+        </div>
+
+        <div class="camera-feed-box" id="cameraFeedBox">
+            <div class="camera-offline" id="cameraOfflineMsg">
+                <i class="fa-solid fa-video-slash" style="font-size:34px;"></i>
+                <p>Camera is currently off</p>
+            </div>
+            <img id="cameraStream" style="display:none;" alt="Live camera stream">
+        </div>
+
+        <div style="display:flex; gap:12px; margin-top:16px;">
+            <button id="startCameraBtn" class="btn btn-success"><i class="fa-solid fa-video"></i> Start Camera</button>
+            <button id="stopCameraBtn" class="btn btn-danger" disabled><i class="fa-solid fa-video-slash"></i> Stop Camera</button>
+            <button id="captureBtn" class="btn btn-primary" disabled><i class="fa-solid fa-camera"></i> Capture &amp; Recognize</button>
+        </div>
+        <p style="margin-top:12px; font-size:12.5px; color:var(--text-muted);">
+            Note: this requires a webcam connected to the machine running the Flask server (not the browser device, if accessed remotely).
+        </p>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><h3>Recognition Result</h3></div>
+        <div id="camResultEmpty" class="empty-state">
+            <i class="fa-solid fa-id-card"></i>
+            <p>Capture a frame to see the recognised plate here.</p>
+        </div>
+
+        <div id="camResultContent" style="display:none;">
+            <div class="result-image-box" style="margin-bottom:14px;">
+                <img id="camCroppedImg" src="" alt="Captured plate">
+                <h5>Captured &amp; Cropped Plate</h5>
+            </div>
+            <div id="camPlateBanner" class="plate-result-banner">
+                <div>
+                    <div class="plate-text" id="camPlateText">—</div>
+                    <div id="camValidTag" class="valid-tag"><i class="fa-solid fa-shield"></i> <span></span></div>
+                </div>
+                <div style="text-align:right;">
+                    <div class="stat-label">Confidence</div>
+                    <div class="stat-value" id="camConfidence" style="font-size:22px;">—</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/camera.js') }}"></script>
+{% endblock %}

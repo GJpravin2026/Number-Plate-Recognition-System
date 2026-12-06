@@ -1,0 +1,42 @@
+{% if records %}
+<table>
+    <thead>
+        <tr>
+            <th>#</th><th>Plate</th><th>Date &amp; Time</th><th>Source</th>
+            <th>Status</th><th>Confidence</th><th>Valid Format</th><th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for r in records %}
+        <tr id="row-{{ r.id }}">
+            <td>{{ r.id }}</td>
+            <td><strong>{{ r.plate_number or '—' }}</strong></td>
+            <td>{{ r.created_at.replace('T', ' ') }}</td>
+            <td>
+                {% if r.source == 'upload' %}<span class="badge badge-blue">Upload</span>
+                {% else %}<span class="badge badge-purple">Webcam</span>{% endif %}
+            </td>
+            <td>
+                {% if r.status == 'Success' %}<span class="badge badge-green">Success</span>
+                {% else %}<span class="badge badge-red">Failed</span>{% endif %}
+            </td>
+            <td>{{ (r.confidence * 100) | round(1) if r.status == 'Success' else '-' }}{{ '%' if r.status == 'Success' }}</td>
+            <td>
+                {% if r.is_valid_indian_plate %}<span class="badge badge-green">Valid</span>
+                {% else %}<span class="badge badge-gray">No</span>{% endif %}
+            </td>
+            <td>
+                <button class="btn btn-outline btn-sm delete-row-btn" data-id="{{ r.id }}">
+                    <i class="fa-solid fa-trash"></i>
+                </button>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="empty-state">
+    <i class="fa-solid fa-magnifying-glass"></i>
+    <p>No matching records found.</p>
+</div>
+{% endif %}

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Upload Image{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Upload Vehicle Image</h2>
+    <p>Upload a JPG or PNG photo of a vehicle. The system will locate the number plate, clean up the image, and read the characters.</p>
+</div>
+
+<div class="card">
+    <form id="uploadForm">
+        <div class="upload-dropzone" id="dropzone">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            <h4>Drag &amp; drop an image here</h4>
+            <p>or click to browse (JPG, PNG, BMP — max 16 MB)</p>
+            <input type="file" id="fileInput" accept=".jpg,.jpeg,.png,.bmp" hidden>
+        </div>
+
+        <div id="previewRow" style="display:none; margin-top:18px; text-align:center;">
+            <img id="previewImg" style="max-height:220px; border-radius:10px; border:1px solid var(--border-color);">
+            <p style="margin-top:10px;"><span id="fileName"></span></p>
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-magnifying-glass"></i> Detect &amp; Recognize Plate</button>
+            <button type="button" id="resetBtn" class="btn btn-outline"><i class="fa-solid fa-rotate-left"></i> Choose Another</button>
+        </div>
+    </form>
+</div>
+
+<div id="resultSection" style="display:none; margin-top:22px;">
+    <div class="card">
+        <div class="card-header"><h3>Recognition Result</h3></div>
+
+        <div id="plateResultBanner" class="plate-result-banner">
+            <div>
+                <div class="plate-text" id="resultPlateText">—</div>
+                <div id="resultValidTag" class="valid-tag"><i class="fa-solid fa-shield"></i> <span></span></div>
+            </div>
+            <div style="text-align:right;">
+                <div class="stat-label">OCR Confidence</div>
+                <div class="stat-value" id="resultConfidence" style="font-size:22px;">—</div>
+            </div>
+        </div>
+
+        <div class="result-grid">
+            <div class="result-image-box">
+                <img id="imgOriginal" src="" alt="Original">
+                <h5>Original Image (with detection box)</h5>
+            </div>
+            <div class="result-image-box">
+                <img id="imgCropped" src="" alt="Cropped plate">
+                <h5>Cropped Plate Region (OpenCV)</h5>
+            </div>
+            <div class="result-image-box">
+                <img id="imgProcessed" src="" alt="Processed plate">
+                <h5>Preprocessed for OCR (OpenCV)</h5>
+            </div>
+        </div>
+
+        <div class="method-note" id="methodNote"></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/upload.js') }}"></script>
+{% endblock %}

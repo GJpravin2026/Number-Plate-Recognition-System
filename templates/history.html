@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}History{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Recognition History</h2>
+    <p>Search, filter, and manage every detection recorded by the system.</p>
+</div>
+
+<div class="card">
+    <div class="filter-bar">
+        <input type="text" id="searchInput" class="input" placeholder="Search plate number..." value="{{ search }}">
+        <select id="statusFilter" class="input">
+            <option value="">All Statuses</option>
+            <option value="Success" {{ 'selected' if status_filter == 'Success' }}>Success</option>
+            <option value="Failed" {{ 'selected' if status_filter == 'Failed' }}>Failed</option>
+        </select>
+        <select id="sourceFilter" class="input">
+            <option value="">All Sources</option>
+            <option value="upload" {{ 'selected' if source_filter == 'upload' }}>Upload</option>
+            <option value="webcam" {{ 'selected' if source_filter == 'webcam' }}>Webcam</option>
+        </select>
+        <button id="applyFilters" class="btn btn-primary"><i class="fa-solid fa-filter"></i> Apply</button>
+        <div style="flex:1;"></div>
+        <button id="clearAllBtn" class="btn btn-danger btn-sm"><i class="fa-solid fa-trash"></i> Clear All History</button>
+    </div>
+
+    <div id="historyTableWrap">
+        {% include "_history_table.html" %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/history.js') }}"></script>
+{% endblock %}

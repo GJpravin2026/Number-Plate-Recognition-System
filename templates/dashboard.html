@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Dashboard</h2>
+    <p>Welcome back! Here's an overview of your number plate recognition system.</p>
+</div>
+
+<div class="stat-grid">
+    <div class="stat-card blue">
+        <div class="stat-top">
+            <div class="stat-icon blue"><i class="fa-solid fa-car"></i></div>
+            <span class="stat-label">Total Detections</span>
+        </div>
+        <div class="stat-value">{{ stats.total }}</div>
+        <div class="stat-delta up"><i class="fa-solid fa-arrow-up"></i> All-time recorded scans</div>
+    </div>
+
+    <div class="stat-card green">
+        <div class="stat-top">
+            <div class="stat-icon green"><i class="fa-solid fa-check"></i></div>
+            <span class="stat-label">Successful Recognitions</span>
+        </div>
+        <div class="stat-value">{{ stats.success }}</div>
+        <div class="stat-delta up"><i class="fa-solid fa-arrow-up"></i> Plate text read successfully</div>
+    </div>
+
+    <div class="stat-card red">
+        <div class="stat-top">
+            <div class="stat-icon red"><i class="fa-solid fa-xmark"></i></div>
+            <span class="stat-label">Failed Recognitions</span>
+        </div>
+        <div class="stat-value">{{ stats.failed }}</div>
+        <div class="stat-delta down"><i class="fa-solid fa-arrow-down"></i> No plate / unreadable text</div>
+    </div>
+
+    <div class="stat-card purple">
+        <div class="stat-top">
+            <div class="stat-icon purple"><i class="fa-solid fa-percent"></i></div>
+            <span class="stat-label">Success Rate</span>
+        </div>
+        <div class="stat-value">{{ stats.success_rate }}%</div>
+        <div class="stat-delta up"><i class="fa-solid fa-arrow-up"></i> Successful / Total detections</div>
+    </div>
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <div class="card-header">
+            <h3>Recent Detections</h3>
+            <a href="{{ url_for('history.history_page') }}" class="link">View All &rarr;</a>
+        </div>
+        {% if stats.recent %}
+        <table>
+            <thead>
+                <tr><th>#</th><th>Plate</th><th>Date &amp; Time</th><th>Source</th><th>Status</th><th>Confidence</th></tr>
+            </thead>
+            <tbody>
+                {% for r in stats.recent %}
+                <tr>
+                    <td>{{ r.id }}</td>
+                    <td><strong>{{ r.plate_number or '—' }}</strong></td>
+                    <td>{{ r.created_at.replace('T', ' ') }}</td>
+                    <td>
+                        {% if r.source == 'upload' %}
+                            <span class="badge badge-blue">Upload</span>
+                        {% else %}
+                            <span class="badge badge-purple">Webcam</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if r.status == 'Success' %}
+                            <span class="badge badge-green">Success</span>
+                        {% else %}
+                            <span class="badge badge-red">Failed</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ (r.confidence * 100) | round(1) if r.status == 'Success' else '-' }}{{ '%' if r.status == 'Success' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+            <i class="fa-solid fa-inbox"></i>
+            <p>No detections yet. Try uploading an image or using the live camera.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h3>Recognition Sources</h3>
+        </div>
+        <canvas id="sourcesChart" height="230"></canvas>
+        <div style="margin-top:14px;">
+            <div class="legend-row"><span><span class="legend-dot" style="background:#2563eb;"></span>Upload</span><strong>{{ stats.upload_count }}</strong></div>
+            <div class="legend-row"><span><span class="legend-dot" style="background:#7c3aed;"></span>Webcam</span><strong>{{ stats.webcam_count }}</strong></div>
+        </div>
+    </div>
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <div class="card-header"><h3>Detection Analytics (Last 7 Days)</h3></div>
+        <canvas id="detectionTrendChart" height="230"></canvas>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><h3>Most Detected Plates</h3></div>
+        {% if stats.top_plates %}
+        <ol class="settings-list" style="list-style:none; padding-left:0;">
+            {% for p in stats.top_plates %}
+            <li><span class="label">{{ loop.index }}. {{ p.plate_number }}</span><span class="value">{{ p.cnt }} times</span></li>
+            {% endfor %}
+        </ol>
+        {% else %}
+        <div class="empty-state"><i class="fa-solid fa-list"></i><p>No repeated plates yet.</p></div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const dailyData = {{ stats.daily | tojson }};
+const sourcesData = { upload: {{ stats.upload_count }}, webcam: {{ stats.webcam_count }} };
+
+new Chart(document.getElementById('sourcesChart'), {
+    type: 'doughnut',
+    data: {
+        labels: ['Upload', 'Webcam'],
+        datasets: [{ data: [sourcesData.upload, sourcesData.webcam], backgroundColor: ['#2563eb', '#7c3aed'], borderWidth: 0 }]
+    },
+    options: { plugins: { legend: { display: false } }, cutout: '68%' }
+});
+
+new Chart(document.getElementById('detectionTrendChart'), {
+    type: 'line',
+    data: {
+        labels: dailyData.map(d => d.date.slice(5)),
+        datasets: [
+            { label: 'Successful', data: dailyData.map(d => d.success), borderColor: '#16a34a', backgroundColor: 'rgba(22,163,74,0.1)', fill: true, tension: 0.35 },
+            { label: 'Failed', data: dailyData.map(d => d.failed), borderColor: '#dc2626', backgroundColor: 'rgba(220,38,38,0.08)', fill: true, tension: 0.35 }
+        ]
+    },
+    options: { responsive: true, scales: { y: { beginAtZero: true } } }
+});
+</script>
+{% endblock %}
